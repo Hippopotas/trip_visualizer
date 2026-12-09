@@ -10,3 +10,6 @@ local.properties
 *.apk
 *.aab
 example-reel.mp4
+
+# Play upload key settings (never commit)
+keystore.properties
