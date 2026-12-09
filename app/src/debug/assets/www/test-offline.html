@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="background:#fff;font:16px sans-serif"><pre id="o">running…</pre>
+<script>
+// Debug-only check: do the bundled files load, and do outside requests fail?
+const o = document.getElementById('o'), log = s => (o.textContent += '\n' + s);
+(async () => {
+  for (const f of ['data/places.json', 'data/roads.json', 'data/airports.js', 'css/fonts.css', 'licenses/CC-BY-4.0.txt']) {
+    try { const t0 = performance.now(); const r = await fetch(f); const b = await r.arrayBuffer(); log(`OK   ${f} ${r.status} ${(b.byteLength / 1e6).toFixed(2)} MB ${Math.round(performance.now() - t0)} ms`); }
+    catch (e) { log(`FAIL ${f} ${e}`); }
+  }
+  try { await fetch('https://example.com/', { mode: 'no-cors' }); log('NET  example.com reachable'); } catch (e) { log('NET  example.com blocked: ' + e.message); }
+  log('DONE');
+})();
+</script>

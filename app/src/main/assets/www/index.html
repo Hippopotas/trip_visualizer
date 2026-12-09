@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Trip Reel</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- ============ EDITOR ============ -->
+<main id="editor" class="screen active">
+  <header class="topbar">
+    <div class="brand"><span class="logo"><span class="orbit"><svg class="orbit-plane" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(90 12 12)" d="M12 2c1 0 1.5 1 1.5 2.2V9l8 4.6v2l-8-2.4V18l2.4 1.8v1.7L12 20.6l-3.9.9v-1.7L10.5 18v-4.8l-8 2.4v-2l8-4.6V4.2C10.5 3 11 2 12 2z"/></svg></span></span> Trip Reel</div>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+  </header>
+
+  <section class="hero">
+    <div class="title-row">
+      <input id="title" class="hero-title" maxlength="40" placeholder="My Trip" aria-label="Reel title" enterkeyhint="done">
+      <button class="title-edit" id="btnTitleEdit" aria-label="Edit title"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <p class="fun" id="funFact"></p>
+  </section>
+
+  <section class="list-head">
+    <h2>Trips</h2>
+    <div class="row-btns">
+      <button class="chip" id="btnPaste">Paste list</button>
+      <button class="chip" id="btnSample">Example</button>
+      <button class="chip danger" id="btnClear" aria-label="Clear all trips">Clear all</button>
+    </div>
+  </section>
+  <ul id="trips" class="trips"></ul>
+  <div id="empty" class="empty">
+    <div class="empty-globe"><span class="g">🌍</span><span class="p"><svg class="orbit-plane" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(90 12 12)" d="M12 2c1 0 1.5 1 1.5 2.2V9l8 4.6v2l-8-2.4V18l2.4 1.8v1.7L12 20.6l-3.9.9v-1.7L10.5 18v-4.8l-8 2.4v-2l8-4.6V4.2C10.5 3 11 2 12 2z"/></svg></span></div>
+    <p class="big">Where did this year take you?</p>
+    <p>Add your trips with airport codes (<b>JFK</b>) or cities (<b>Lisbon</b>), paste a whole list, or tap <b>Example</b> for a test flight.</p>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="btn secondary" id="btnAdd">＋ Add trip</button>
+    <button class="btn primary" id="btnGenerate">✨ Make my reel</button>
+  </div>
+</main>
+
+<!-- ============ PLAYER ============ -->
+<main id="player" class="screen">
+  <header class="topbar dark">
+    <button class="icon-btn" id="btnBack" aria-label="Back">←</button>
+    <div class="brand small" id="playerInfo"></div>
+    <button class="btn primary compact" id="btnExport">⤓ Save video</button>
+  </header>
+  <div class="stage" id="stage"><canvas id="preview"></canvas></div>
+  <div class="controls">
+    <button class="icon-btn big" id="btnPlay" aria-label="Play">❚❚</button>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline">
+    <span class="time" id="time">0:00</span>
+  </div>
+</main>
+
+<!-- ============ TRIP SHEET ============ -->
+<div class="sheet-wrap" id="tripSheet" hidden>
+  <div class="sheet">
+    <h3 id="sheetTitle">Add trip</h3>
+    <div class="seg" id="modeSeg">
+      <button data-mode="plane" class="on">✈ Flight</button>
+      <button data-mode="car">🚗 Drive</button>
+    </div>
+    <label>From<div class="ac"><input id="fFrom" autocomplete="off" placeholder="Airport code or city"><ul class="sugg" id="sFrom"></ul></div></label>
+    <button class="swap" id="btnSwap" aria-label="Swap">⇅</button>
+    <label>To<div class="ac"><input id="fTo" autocomplete="off" placeholder="Airport code or city"><ul class="sugg" id="sTo"></ul></div></label>
+    <label>Date<input type="date" id="fDate"></label>
+    <label>Trip name <span class="opt">optional</span><input id="fName" maxlength="28" autocomplete="off" enterkeyhint="done"></label>
+    <p class="err" id="tripErr"></p>
+    <div class="sheet-btns">
+      <button class="btn ghost" id="btnCancel">Cancel</button>
+      <button class="btn secondary" id="btnSaveReturn" title="Also add the return trip">＋ Return</button>
+      <button class="btn primary" id="btnSaveTrip">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PASTE SHEET ============ -->
+<div class="sheet-wrap" id="pasteSheet" hidden>
+  <div class="sheet">
+    <h3>Paste a list of trips 📋</h3>
+    <p class="hint">One trip per line: <code>date, from, to, mode</code>. Mode is <code>plane</code> (default) or <code>car</code>. Arrows work too.</p>
+    <textarea id="pasteText" rows="8" placeholder="2026-01-12, SFO, JFK
+2026-02-03, New York, Boston, car
+2026-03-20  LHR -> CDG"></textarea>
+    <p class="err" id="pasteErr"></p>
+    <div class="sheet-btns">
+      <button class="btn ghost" id="btnPasteCancel">Cancel</button>
+      <button class="btn primary" id="btnPasteAdd">Add trips</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS SHEET ============ -->
+<div class="sheet-wrap" id="setSheet" hidden>
+  <div class="sheet">
+    <h3>Make it yours 🎨</h3>
+    <div class="set-label">Globe style</div>
+    <div class="styles" id="styleOpts"></div>
+    <div class="set-label">✈️ Flight route color</div>
+    <div class="swatches" id="accentOpts"></div>
+    <div class="set-label">🚗 Drive route color</div>
+    <div class="swatches" id="accent2Opts"></div>
+    <div class="set-label">Fonts</div>
+    <div class="font-opts" id="fontOpts"></div>
+    <div class="set-label">Terrain</div>
+    <div class="seg" id="terrainSeg"><button data-v="color">Colorful</button><button data-v="relief">Shaded</button><button data-v="false">Flat</button></div>
+    <div class="set-label">Camera</div>
+    <div class="seg" id="tiltSeg"><button data-v="true">Tilted</button><button data-v="false">Top-down</button></div>
+    <div class="set-label">Video format</div>
+    <div class="seg" id="aspectSeg"><button data-v="9:16">9:16 Story</button><button data-v="1:1">1:1 Post</button><button data-v="16:9">16:9 Wide</button></div>
+    <div class="set-label">Speed</div>
+    <div class="seg" id="speedSeg"><button data-v="0.7">Relaxed</button><button data-v="1">Normal</button><button data-v="1.5">Quick</button></div>
+    <div class="set-label">Units</div>
+    <div class="seg" id="unitSeg"><button data-v="km">Kilometers</button><button data-v="mi">Miles</button></div>
+    <div class="set-label">Quality</div>
+    <div class="seg" id="qualSeg"><button data-v="720">720p (faster)</button><button data-v="1080">1080p</button></div>
+    <button class="credits-link" id="btnCredits">Credits &amp; licenses</button>
+    <div class="sheet-btns"><button class="btn primary" id="btnSetDone">Looks good</button></div>
+  </div>
+</div>
+
+<!-- ============ CREDITS SHEET ============ -->
+<div class="sheet-wrap" id="creditsSheet" hidden>
+  <div class="sheet">
+    <h3>Credits &amp; licenses 🙌</h3>
+    <p class="credits-intro">Trip Reel is built on free maps, data, fonts and code shared by these people and projects. Tap a name to visit it.</p>
+    <div id="creditsList"></div>
+    <div class="sheet-btns"><button class="btn primary" id="btnCreditsDone">Done</button></div>
+  </div>
+</div>
+
+<!-- ============ EXPORT OVERLAY ============ -->
+<div class="overlay" id="exportOverlay" hidden>
+  <div class="export-card">
+    <div class="spinner"></div>
+        <h3 id="exportTitle">Rendering video…</h3>
+    <div class="bar-wrap"><div class="bar"><div id="exportBar"></div></div><span id="exportPlane"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" transform="rotate(90 12 12)" d="M12 2c1 0 1.5 1 1.5 2.2V9l8 4.6v2l-8-2.4V18l2.4 1.8v1.7L12 20.6l-3.9.9v-1.7L10.5 18v-4.8l-8 2.4v-2l8-4.6V4.2C10.5 3 11 2 12 2z"/></svg></span></div>
+    <p id="exportMsg">Keep the app open.</p>
+    <div class="sheet-btns" id="exportBtns">
+      <button class="btn ghost" id="btnExportCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="lib/d3-array.min.js"></script>
+<script src="lib/d3-geo.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script src="lib/mp4-muxer.js"></script>
+<script src="data/countries.js"></script>
+<script src="data/countries-hi.js"></script>
+<script src="data/extra.js"></script>
+<script src="data/airports.js"></script>
+<script src="js/render.js"></script>
+<script src="js/roads.js"></script>
+<script src="js/places.js"></script>
+<script src="js/export.js"></script>
+<script src="js/credits.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

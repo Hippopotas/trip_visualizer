@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- globe -->
+    <path android:fillColor="#1D4F7A" android:pathData="M54,30a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z"/>
+    <path android:fillColor="#3D7553" android:pathData="M42,38c6,-3 12,-1 13,4c1,4 -4,5 -3,9c1,4 6,4 5,9c-1,5 -7,8 -12,6c-5,-2 -9,-9 -9,-15c0,-6 2,-11 6,-13z"/>
+    <path android:fillColor="#3D7553" android:pathData="M62,40c5,0 10,4 12,9c1,4 -2,6 -5,5c-3,-1 -4,3 -7,2c-3,-1 -2,-6 -4,-8c-2,-3 0,-8 4,-8z"/>
+    <!-- arc -->
+    <path android:strokeColor="#FFB547" android:strokeWidth="3.2" android:strokeLineCap="round"
+        android:pathData="M36,64C40,34 66,26 78,40"/>
+    <path android:fillColor="#FFB547" android:pathData="M36,64m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0"/>
+    <!-- plane -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M78,40l-3.2,-6.6l1.6,-0.8l5.4,4.6l3.8,-1.9c1,-0.5 2.1,-0.1 2.4,0.6c0.3,0.7 -0.1,1.7 -1.1,2.2l-3.8,1.9l-0.6,7l-1.6,0.8l-1.2,-5.6l-3.4,1.7l-0.3,2l-1.1,0.5l-0.5,-3.1l-2.2,-2.3l1.1,-0.5l1.7,1.1z"/>
+</vector>

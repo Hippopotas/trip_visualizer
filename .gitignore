@@ -1,0 +1,12 @@
+# build output and local machine settings
+build/
+app/build/
+.gradle/
+.kotlin/
+local.properties
+*.keystore
+*.jks
+# built app and sample video (rebuild with ./gradlew assembleRelease)
+*.apk
+*.aab
+example-reel.mp4
