@@ -244,6 +244,7 @@
   const loadLists = () => { try { const l = JSON.parse(localStorage.getItem(LISTS_KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
   const storeLists = l => localStorage.setItem(LISTS_KEY, JSON.stringify(l));
   // what a list holds: everything about each trip except the road route, which is worked out again on the phone
+  // when the list is opened (it's quick, and keeps saved lists small)
   const packTrips = trips => trips.map(t => {
     const o = { mode: t.mode, date: t.date, from: t.from, to: t.to };
     if (t.name) o.name = t.name;
@@ -310,67 +311,10 @@
     $('listsErr').textContent = ''; renderLists(); toast(`Saved “${name}” ✅`);
   }
 
-  // files: a small JSON document anyone can open; the trips are the same as in a saved list
-  function exportList() {
-    if (!state.trips.length) { $('listsErr').textContent = 'There are no trips on screen to export.'; return; }
-    const cur = loadLists().find(l => l.id === state.listId);
-    const name = ($('listName').value.trim() || (cur && cur.name) || state.settings.title || 'My trips').replace(/[\\/:*?"<>|]+/g, ' ').trim();
-    const doc = { app: 'Trip Reel', kind: 'trip-list', version: 1, name, title: state.settings.title, exported: new Date().toISOString(), trips: packTrips(sorted()) };
-    const text = JSON.stringify(doc, null, 1), file = name + '.json';
-    const N = window.TripReelNative;
-    if (N && N.saveText) {
-      const where = N.saveText(file, 'application/json', text);
-      if (where) toast(`Exported to ${where} 📤`, 3500); else $('listsErr').textContent = 'Couldn’t save the file. Is the phone’s storage full?';
-    } else { // in a browser
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = file;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      toast('Exported 📤');
-    }
-  }
-  const validPlace = p => p && typeof p.name === 'string' && p.name && isFinite(p.lat) && isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;
-  function readListFile(text, fileName) {
-    let doc; try { doc = JSON.parse(text); } catch (e) { throw new Error('That file isn’t a Trip Reel list.'); }
-    const raw = Array.isArray(doc) ? doc : doc && doc.trips;
-    if (!Array.isArray(raw)) throw new Error('That file isn’t a Trip Reel list.');
-    const trips = [];
-    for (const t of raw) {
-      if (!t || !validPlace(t.from) || !validPlace(t.to)) continue;
-      const pl = p => { const o = { name: String(p.name).slice(0, 80), lat: +p.lat, lon: +p.lon };
-        for (const k of ['country', 'sub', 'code']) if (typeof p[k] === 'string') o[k] = p[k].slice(0, 120); return o; };
-      const o = { mode: t.mode === 'car' ? 'car' : 'plane', from: pl(t.from), to: pl(t.to),
-        date: /^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : `${YEAR}-01-01` };
-      if (typeof t.name === 'string' && t.name.trim()) o.name = t.name.trim().slice(0, 28);
-      trips.push(o);
-    }
-    if (!trips.length) throw new Error('No trips found in that file.');
-    const base = (typeof doc.name === 'string' && doc.name.trim()) || fileName.replace(/\.[^.]*$/, '') || 'Imported trips';
-    return { name: base.slice(0, 40), title: typeof doc.title === 'string' ? doc.title.slice(0, 40) : '', trips, skipped: raw.length - trips.length };
-  }
-  async function importListFile(file) {
-    $('listsErr').textContent = '';
-    if (file.size > 5e6) { $('listsErr').textContent = 'That file is too big to be a trip list.'; return; }
-    let got; try { got = readListFile(await file.text(), file.name); } catch (e) { $('listsErr').textContent = e.message; return; }
-    const lists = loadLists();
-    // the same trips saved already: just open that list
-    let L = lists.find(l => sameTrips(l.trips, got.trips));
-    if (!L) {
-      let name = got.name, n = 2;
-      while (lists.some(l => l.name.toLowerCase() === name.toLowerCase())) name = `${got.name} (${n++})`;
-      L = { id: uid(), name, title: got.title, trips: got.trips, saved: Date.now() };
-      lists.push(L);
-      try { storeLists(lists); } catch (e) { $('listsErr').textContent = 'Couldn’t save: the phone’s storage for this app is full.'; return; }
-    }
-    if (unsavedWork() && !confirm(`Open “${L.name}” (${L.trips.length} trips)? The trips on screen aren't saved as a list and will be replaced.`)) { renderLists(); return; }
-    showList(L); closeSheet('listsSheet');
-    toast(`Opened “${L.name}”: ${L.trips.length} trip${L.trips.length === 1 ? '' : 's'}${got.skipped ? ` (${got.skipped} unreadable skipped)` : ''} 📂`, 3500);
-  }
   $('btnLists').onclick = openListsSheet;
   $('btnListsDone').onclick = () => closeSheet('listsSheet');
   $('btnListSave').onclick = saveList;
   $('listName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveList(); } });
-  $('btnListExport').onclick = exportList;
-  $('btnListImport').onclick = () => { $('listFile').value = ''; $('listFile').click(); };
-  $('listFile').onchange = () => { const f = $('listFile').files[0]; if (f) importListFile(f); };
 
   /* ---- sample ---- */
   $('btnSample').onclick = async () => {

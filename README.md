@@ -10,7 +10,7 @@ Turn a year of trips into a globe animation video, inspired by mult.dev. Add you
 ## Using it
 - **Add trip**: type an airport code (`JFK`) or a city (`Lisbon`), then pick a suggestion. Everything works offline: the app carries every airport plus every town of about 1,000 people or more (GeoNames). Add a state or country after a comma to pick the right one (`Portland, OR`, `Paris, TX`). Common other spellings work too (`München`, `Cologne`, `Lisboa`). You can also give a trip its own name (for example "Ski week"), which replaces the automatic one (Quick Hop, Big Flight, Road Trip and so on) in the video.
 - **Paste**: add one trip per line, for example `2026-03-20, LHR, CDG` or `2026-02-03 New York -> Boston car`.
-- **Lists**: save the trips on screen under a name (for example "Europe summer") and switch between saved lists. Lists are kept on the phone. **Export** writes the list on screen to `Downloads/Trip Reel/<name>.json`, and **Import** opens such a file (from Downloads, Drive, a chat app and so on) as a new saved list. Exported files leave out road routes, which are worked out again on the phone.
+- **Lists**: save the trips on screen under a name (for example "Europe summer") and open any list you made before. Lists are kept in the app on the phone; saving again under the same name updates that list.
 - **⚙ Settings**: choose the globe style (Midnight, Atlas, Neon or Desert), the route color, terrain (**Colorful** natural colors, **Shaded** relief in the style's colors, or **Flat**), the camera (**Tilted** or **Top-down**), the format (9:16, 1:1 or 16:9), the speed, km or miles, and 720p or 1080p.
 - **Create reel**: preview and scrub through the animation, then tap **Save video**.
 

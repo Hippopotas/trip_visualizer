@@ -104,18 +104,15 @@
 <div class="sheet-wrap" id="listsSheet" hidden>
   <div class="sheet">
     <h3>Saved trip lists 📁</h3>
-    <p class="hint">Save the trips on screen under a name, then switch between lists any time. Lists are kept on this phone. Export a list as a file to back it up or move it to another phone, and Import to open one.</p>
+    <p class="hint">Save the trips on screen under a name, then come back to any list you've made before. Lists are kept in the app on this phone.</p>
     <label>Save trips on screen as
       <div class="save-row"><input id="listName" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="e.g. Europe summer"><button class="btn primary compact" id="btnListSave">Save</button></div>
     </label>
     <ul class="saved-lists" id="savedLists"></ul>
     <p class="err" id="listsErr"></p>
     <div class="sheet-btns">
-      <button class="btn secondary" id="btnListImport">Import</button>
-      <button class="btn secondary" id="btnListExport">Export</button>
       <button class="btn primary" id="btnListsDone">Done</button>
     </div>
-    <input type="file" id="listFile" accept=".json,application/json,text/plain" hidden>
   </div>
 </div>
 
