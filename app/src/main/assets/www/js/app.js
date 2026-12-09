@@ -17,7 +17,7 @@
         const settings = Object.assign({}, DEFAULTS, s.settings);
         if (settings.terrain === true) settings.terrain = 'color'; // older saves: on/off
         if (!settings.title || settings.title === 'My Year in Travel') settings.title = 'My Trip'; // older default titles
-        return { trips: s.trips, settings };
+        return { trips: s.trips, settings, listId: s.listId };
       }
     } catch (e) { }
     return { trips: [], settings: Object.assign({}, DEFAULTS) };
@@ -234,8 +234,143 @@
   $('btnClear').onclick = () => {
     const n = state.trips.length;
     if (!n || !confirm(`Delete all ${n} trip${n > 1 ? 's' : ''}? This can't be undone.`)) return;
-    state.trips = []; save(); renderEditor(); toast('All clear! ✨ Ready for a fresh year of trips.');
+    state.trips = []; delete state.listId; save(); renderEditor(); toast('All clear! ✨ Ready for a fresh year of trips.');
   };
+
+  /* ---- saved trip lists ---- */
+  // Named copies of the trip list (and its title), kept on the phone next to the working list.
+  // state.listId remembers which saved list is on screen, so saving again updates it.
+  const LISTS_KEY = 'tripreel.lists.v1';
+  const loadLists = () => { try { const l = JSON.parse(localStorage.getItem(LISTS_KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+  const storeLists = l => localStorage.setItem(LISTS_KEY, JSON.stringify(l));
+  // what a list holds: everything about each trip except the road route, which is worked out again on the phone
+  const packTrips = trips => trips.map(t => {
+    const o = { mode: t.mode, date: t.date, from: t.from, to: t.to };
+    if (t.name) o.name = t.name;
+    return o;
+  });
+  const sameTrips = (a, b) => JSON.stringify(packTrips(a)) === JSON.stringify(packTrips(b));
+  const fmtSaved = ms => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+  function renderLists() {
+    const lists = loadLists(), ul = $('savedLists'); ul.innerHTML = '';
+    if (!lists.length) { ul.innerHTML = '<li class="none">No saved lists yet. Name the trips on screen and tap Save.</li>'; return; }
+    for (const L of lists.slice().sort((a, b) => b.saved - a.saved)) {
+      const cur = L.id === state.listId, edited = cur && !sameTrips(L.trips, state.trips);
+      const li = document.createElement('li'); li.className = 'saved-list' + (cur ? ' current' : '');
+      li.innerHTML = '<button class="body"><div class="name"></div><div class="meta"></div></button><button class="del" aria-label="Delete list">🗑</button>';
+      li.querySelector('.name').textContent = L.name;
+      if (cur) li.querySelector('.name').insertAdjacentHTML('beforeend', `<span class="tag">${edited ? 'On screen · edited' : 'On screen'}</span>`);
+      li.querySelector('.meta').textContent = `${L.trips.length} trip${L.trips.length === 1 ? '' : 's'} · saved ${fmtSaved(L.saved)}`;
+      li.querySelector('.body').onclick = () => openList(L.id);
+      li.querySelector('.del').onclick = () => {
+        if (!confirm(`Delete the saved list “${L.name}”? The trips on screen stay as they are.`)) return;
+        storeLists(loadLists().filter(x => x.id !== L.id));
+        if (state.listId === L.id) { delete state.listId; save(); }
+        renderLists();
+      };
+      ul.appendChild(li);
+    }
+  }
+  function openListsSheet() {
+    $('listsErr').textContent = '';
+    const cur = loadLists().find(l => l.id === state.listId);
+    $('listName').value = cur ? cur.name : (state.settings.title !== DEFAULTS.title ? state.settings.title : '');
+    renderLists(); $('listsSheet').hidden = false;
+  }
+  /** would replacing the screen lose trips that aren't saved anywhere? */
+  function unsavedWork() {
+    if (!state.trips.length) return false;
+    return !loadLists().some(l => sameTrips(l.trips, state.trips));
+  }
+  function showList(L) {
+    state.trips = L.trips.map(t => Object.assign({ id: uid() }, JSON.parse(JSON.stringify(t))));
+    if (L.title) state.settings.title = L.title;
+    state.listId = L.id;
+    shown = new Set();
+    save(); renderEditor(); fetchRoutesQuietly();
+  }
+  function openList(id) {
+    const L = loadLists().find(l => l.id === id); if (!L) return;
+    if (L.id === state.listId && sameTrips(L.trips, state.trips)) { closeSheet('listsSheet'); return; }
+    if (unsavedWork() && !confirm(`Open “${L.name}”? The trips on screen aren't saved as a list and will be replaced.`)) return;
+    showList(L); closeSheet('listsSheet'); toast(`Opened “${L.name}” 📂`);
+  }
+  function saveList() {
+    const name = $('listName').value.trim();
+    if (!name) { $('listsErr').textContent = 'Give the list a name first.'; $('listName').focus(); return; }
+    if (!state.trips.length) { $('listsErr').textContent = 'There are no trips on screen to save yet.'; return; }
+    const lists = loadLists();
+    let L = lists.find(l => l.name.toLowerCase() === name.toLowerCase());
+    if (L && L.id !== state.listId && !confirm(`Replace the saved list “${L.name}” with the trips on screen?`)) return;
+    if (!L) { L = { id: uid() }; lists.push(L); }
+    Object.assign(L, { name, title: state.settings.title, trips: packTrips(state.trips), saved: Date.now() });
+    try { storeLists(lists); } catch (e) { $('listsErr').textContent = 'Couldn’t save: the phone’s storage for this app is full.'; return; }
+    state.listId = L.id; save();
+    $('listsErr').textContent = ''; renderLists(); toast(`Saved “${name}” ✅`);
+  }
+
+  // files: a small JSON document anyone can open; the trips are the same as in a saved list
+  function exportList() {
+    if (!state.trips.length) { $('listsErr').textContent = 'There are no trips on screen to export.'; return; }
+    const cur = loadLists().find(l => l.id === state.listId);
+    const name = ($('listName').value.trim() || (cur && cur.name) || state.settings.title || 'My trips').replace(/[\\/:*?"<>|]+/g, ' ').trim();
+    const doc = { app: 'Trip Reel', kind: 'trip-list', version: 1, name, title: state.settings.title, exported: new Date().toISOString(), trips: packTrips(sorted()) };
+    const text = JSON.stringify(doc, null, 1), file = name + '.json';
+    const N = window.TripReelNative;
+    if (N && N.saveText) {
+      const where = N.saveText(file, 'application/json', text);
+      if (where) toast(`Exported to ${where} 📤`, 3500); else $('listsErr').textContent = 'Couldn’t save the file. Is the phone’s storage full?';
+    } else { // in a browser
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = file;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      toast('Exported 📤');
+    }
+  }
+  const validPlace = p => p && typeof p.name === 'string' && p.name && isFinite(p.lat) && isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;
+  function readListFile(text, fileName) {
+    let doc; try { doc = JSON.parse(text); } catch (e) { throw new Error('That file isn’t a Trip Reel list.'); }
+    const raw = Array.isArray(doc) ? doc : doc && doc.trips;
+    if (!Array.isArray(raw)) throw new Error('That file isn’t a Trip Reel list.');
+    const trips = [];
+    for (const t of raw) {
+      if (!t || !validPlace(t.from) || !validPlace(t.to)) continue;
+      const pl = p => { const o = { name: String(p.name).slice(0, 80), lat: +p.lat, lon: +p.lon };
+        for (const k of ['country', 'sub', 'code']) if (typeof p[k] === 'string') o[k] = p[k].slice(0, 120); return o; };
+      const o = { mode: t.mode === 'car' ? 'car' : 'plane', from: pl(t.from), to: pl(t.to),
+        date: /^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : `${YEAR}-01-01` };
+      if (typeof t.name === 'string' && t.name.trim()) o.name = t.name.trim().slice(0, 28);
+      trips.push(o);
+    }
+    if (!trips.length) throw new Error('No trips found in that file.');
+    const base = (typeof doc.name === 'string' && doc.name.trim()) || fileName.replace(/\.[^.]*$/, '') || 'Imported trips';
+    return { name: base.slice(0, 40), title: typeof doc.title === 'string' ? doc.title.slice(0, 40) : '', trips, skipped: raw.length - trips.length };
+  }
+  async function importListFile(file) {
+    $('listsErr').textContent = '';
+    if (file.size > 5e6) { $('listsErr').textContent = 'That file is too big to be a trip list.'; return; }
+    let got; try { got = readListFile(await file.text(), file.name); } catch (e) { $('listsErr').textContent = e.message; return; }
+    const lists = loadLists();
+    // the same trips saved already: just open that list
+    let L = lists.find(l => sameTrips(l.trips, got.trips));
+    if (!L) {
+      let name = got.name, n = 2;
+      while (lists.some(l => l.name.toLowerCase() === name.toLowerCase())) name = `${got.name} (${n++})`;
+      L = { id: uid(), name, title: got.title, trips: got.trips, saved: Date.now() };
+      lists.push(L);
+      try { storeLists(lists); } catch (e) { $('listsErr').textContent = 'Couldn’t save: the phone’s storage for this app is full.'; return; }
+    }
+    if (unsavedWork() && !confirm(`Open “${L.name}” (${L.trips.length} trips)? The trips on screen aren't saved as a list and will be replaced.`)) { renderLists(); return; }
+    showList(L); closeSheet('listsSheet');
+    toast(`Opened “${L.name}”: ${L.trips.length} trip${L.trips.length === 1 ? '' : 's'}${got.skipped ? ` (${got.skipped} unreadable skipped)` : ''} 📂`, 3500);
+  }
+  $('btnLists').onclick = openListsSheet;
+  $('btnListsDone').onclick = () => closeSheet('listsSheet');
+  $('btnListSave').onclick = saveList;
+  $('listName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveList(); } });
+  $('btnListExport').onclick = exportList;
+  $('btnListImport').onclick = () => { $('listFile').value = ''; $('listFile').click(); };
+  $('listFile').onchange = () => { const f = $('listFile').files[0]; if (f) importListFile(f); };
 
   /* ---- sample ---- */
   $('btnSample').onclick = async () => {
@@ -245,6 +380,7 @@
     const rows = [['2026-01-14', 'SFO', 'JFK', 'plane'], ['2026-01-18', 'JFK', 'Boston', 'car'], ['2026-03-02', 'BOS', 'LHR', 'plane'],
       ['2026-03-09', 'LHR', 'CDG', 'plane'], ['2026-03-12', 'Paris', 'Brussels', 'car'], ['2026-06-20', 'BRU', 'HND', 'plane'],
       ['2026-07-01', 'HND', 'SYD', 'plane'], ['2026-07-15', 'SYD', 'SFO', 'plane']];
+    delete state.listId;
     state.trips = rows.map(([d, a, b, m]) => ({ id: uid(), date: d, from: L(a), to: L(b), mode: m })).filter(t => t.from && t.to);
     save(); renderEditor(); toast('Here’s a sample year. Tap ✨ Make my reel to see it.'); fetchRoutesQuietly();
   };
@@ -433,7 +569,7 @@
 
   // Android back button support (called from native)
   window.TripReelBack = () => {
-    for (const id of ['tripSheet', 'pasteSheet', 'setSheet', 'creditsSheet']) if (!$(id).hidden) { closeSheet(id); return true; }
+    for (const id of ['tripSheet', 'pasteSheet', 'listsSheet', 'setSheet', 'creditsSheet']) if (!$(id).hidden) { closeSheet(id); return true; }
     if (!$('exportOverlay').hidden) return true;
     if ($('player').classList.contains('active')) { pause(); show('editor'); renderEditor(); return true; }
     return false;

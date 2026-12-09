@@ -28,9 +28,10 @@
   <section class="list-head">
     <h2>Trips</h2>
     <div class="row-btns">
-      <button class="chip" id="btnPaste">Paste list</button>
+      <button class="chip" id="btnLists" aria-label="Saved trip lists"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>Lists</button>
+      <button class="chip" id="btnPaste">Paste</button>
       <button class="chip" id="btnSample">Example</button>
-      <button class="chip danger" id="btnClear" aria-label="Clear all trips">Clear all</button>
+      <button class="chip danger icon" id="btnClear" aria-label="Clear all trips" title="Clear all trips"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h1.5v-8H10zm2.5 0v8H14v-8h-1.5z"/></svg></button>
     </div>
   </section>
   <ul id="trips" class="trips"></ul>
@@ -96,6 +97,25 @@
       <button class="btn ghost" id="btnPasteCancel">Cancel</button>
       <button class="btn primary" id="btnPasteAdd">Add trips</button>
     </div>
+  </div>
+</div>
+
+<!-- ============ SAVED LISTS SHEET ============ -->
+<div class="sheet-wrap" id="listsSheet" hidden>
+  <div class="sheet">
+    <h3>Saved trip lists 📁</h3>
+    <p class="hint">Save the trips on screen under a name, then switch between lists any time. Lists are kept on this phone. Export a list as a file to back it up or move it to another phone, and Import to open one.</p>
+    <label>Save trips on screen as
+      <div class="save-row"><input id="listName" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="e.g. Europe summer"><button class="btn primary compact" id="btnListSave">Save</button></div>
+    </label>
+    <ul class="saved-lists" id="savedLists"></ul>
+    <p class="err" id="listsErr"></p>
+    <div class="sheet-btns">
+      <button class="btn secondary" id="btnListImport">Import</button>
+      <button class="btn secondary" id="btnListExport">Export</button>
+      <button class="btn primary" id="btnListsDone">Done</button>
+    </div>
+    <input type="file" id="listFile" accept=".json,application/json,text/plain" hidden>
   </div>
 </div>
 

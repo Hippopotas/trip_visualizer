@@ -18,6 +18,7 @@ import android.widget.FrameLayout
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -32,7 +33,8 @@ class MainActivity : Activity() {
 
     private lateinit var web: WebView
     private var pageGone = false
-    private companion object { var lastPageRestart = 0L }
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private companion object { var lastPageRestart = 0L; const val PICK_FILE = 7 }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -77,7 +79,22 @@ class MainActivity : Activity() {
             allowFileAccess = false
             allowContentAccess = false
         }
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = object : WebChromeClient() {
+            // <input type="file"> (opening a saved trip list) asks the system file picker
+            override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*" // a .json from Downloads, Drive or a chat app; the page checks what's inside
+                }
+                return try {
+                    @Suppress("DEPRECATION") startActivityForResult(pick, PICK_FILE); true
+                } catch (e: Exception) {
+                    fileCallback = null; false
+                }
+            }
+        }
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 loader.shouldInterceptRequest(request.url)
@@ -116,6 +133,14 @@ class MainActivity : Activity() {
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return null
         val page = intent.getStringExtra("page") ?: return null
         return "https://appassets.androidplatform.net/assets/www/$page"
+    }
+
+    @Deprecated("Activity result API needs androidx.activity; a plain Activity is enough here")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == PICK_FILE) {
+            fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            fileCallback = null
+        } else @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
     }
 
     private fun handleBack() {
@@ -173,6 +198,27 @@ class MainActivity : Activity() {
                 val values = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
                 contentResolver.update(entry.first, values, null, null)
                 entry.first.toString()
+            } catch (e: Exception) {
+                ""
+            }
+        }
+
+        /** Saves a small text file (an exported trip list) to Downloads/Trip Reel; returns where it went, or "". */
+        @JavascriptInterface
+        fun saveText(name: String, mime: String, text: String): String {
+            return try {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, name)
+                    put(MediaStore.Downloads.MIME_TYPE, mime)
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Trip Reel")
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return ""
+                contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: return ""
+                // the system renames a file whose name is taken ("Europe (1).json"); report the real name
+                val saved = contentResolver.query(uri, arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) it.getString(0) else null
+                } ?: name
+                "Downloads/Trip Reel/$saved"
             } catch (e: Exception) {
                 ""
             }
