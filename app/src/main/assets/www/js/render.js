@@ -623,8 +623,10 @@
       // tilted perspective globe: d3 handles clipping/resampling, raw() does the camera maths
       this.proj = d3.geoProjection((l, f) => this.raw(l, f)).precision(0.4)
         .clipExtent([[-4, -4], [W + 4, H + 4]]);
-      if (this.relief) this.relief.dispose();
-      this.relief = null;
+      // keep the terrain's WebGL canvas and its textures: only its size changes. Rebuilding it
+      // re-uploads every terrain image, which froze the preview for most of a second whenever it
+      // stepped down to a smaller size mid-play
+      if (this.relief) this.relief.resize(W, H);
       this.path = d3.geoPath(this.proj, this.ctx);
     }
 
