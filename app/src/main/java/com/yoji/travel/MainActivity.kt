@@ -1,4 +1,4 @@
-package com.tripreel.app
+package com.yoji.travel
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -101,7 +101,7 @@ class MainActivity : Activity() {
                 return true
             }
         }
-        web.addJavascriptInterface(Bridge(), "TripReelNative")
+        web.addJavascriptInterface(Bridge(), "YojiNative")
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl(debugUrl() ?: "https://appassets.androidplatform.net/assets/www/index.html")
@@ -119,7 +119,7 @@ class MainActivity : Activity() {
     }
 
     private fun handleBack() {
-        web.evaluateJavascript("window.TripReelBack && window.TripReelBack()") { handled ->
+        web.evaluateJavascript("window.YojiBack && window.YojiBack()") { handled ->
             if (handled != "true") finish()
         }
     }
@@ -142,7 +142,7 @@ class MainActivity : Activity() {
                 val values = ContentValues().apply {
                     put(MediaStore.Video.Media.DISPLAY_NAME, name)
                     put(MediaStore.Video.Media.MIME_TYPE, mime)
-                    put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Trip Reel")
+                    put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Yoji")
                     put(MediaStore.Video.Media.IS_PENDING, 1)
                 }
                 val uri = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: return ""

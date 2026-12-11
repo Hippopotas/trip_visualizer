@@ -1,11 +1,11 @@
-# Trip Reel
+# Yoji: Travel Visualizer
 
 Turn a year of trips into a globe animation video, inspired by mult.dev. Add your flights and drives. The app then flies a plane along realistic flight paths, or drives a car along the road, across a 3D globe. Trips play back to back, with date and place captions and a running distance count. Flights climb out, hold a steady cruising altitude and descend to land. You can save the result as an MP4.
 
 ## Install on your phone
-1. Copy `TripReel.apk` to your Android phone (Android 10 or newer).
+1. Copy `Yoji.apk` to your Android phone (Android 10 or newer).
 2. Open it. If asked, allow installing apps from that source.
-3. Saved videos go to **Movies/Trip Reel** in your gallery.
+3. Saved videos go to **Movies/Yoji** in your gallery.
 
 ## Using it
 - **Add trip**: type an airport code (`JFK`) or a city (`Lisbon`), then pick a suggestion. Everything works offline: the app carries every airport plus every town of about 1,000 people or more (GeoNames). Add a state or country after a comma to pick the right one (`Portland, OR`, `Paris, TX`). Common other spellings work too (`München`, `Cologne`, `Lisboa`). You can also give a trip its own name (for example "Ski week"), which replaces the automatic one (Quick Hop, Big Flight, Road Trip and so on) in the video.

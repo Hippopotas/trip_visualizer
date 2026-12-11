@@ -23,7 +23,7 @@
   async function render(opts) {
     const { width, height } = opts, fps = opts.fps || 30;
     const canvas = document.createElement('canvas');
-    const r = new TripReel.Renderer(canvas);
+    const r = new Yoji.Renderer(canvas);
     r.setSize(width, height);
     r.build(opts.trips, opts.settings);
     await r.ready(); // terrain textures
@@ -99,7 +99,7 @@
   /** Save to the phone's Movies folder through the native bridge, or download in a browser. */
   async function save(result, name, onProgress) {
     const fileName = `${name}.${result.ext}`;
-    const N = global.TripReelNative;
+    const N = global.YojiNative;
     if (N && N.beginFile) {
       const id = N.beginFile(fileName, result.mime);
       if (!id) throw new Error('Could not create the video file.');
@@ -112,7 +112,7 @@
       }
       const uri = N.finishFile(id);
       if (!uri) throw new Error('Could not finish saving the video.');
-      return { where: 'Movies/Trip Reel/' + fileName, uri, share: () => N.shareFile(uri, result.mime) };
+      return { where: 'Movies/Yoji/' + fileName, uri, share: () => N.shareFile(uri, result.mime) };
     }
     const url = URL.createObjectURL(result.blob);
     const a = document.createElement('a');

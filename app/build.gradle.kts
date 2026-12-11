@@ -12,11 +12,11 @@ val uploadKey = rootProject.file("keystore.properties").takeIf { it.exists() }
     ?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
 
 android {
-    namespace = "com.tripreel.app"
+    namespace = "com.yoji.travel"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.tripreel.app"
+        applicationId = "com.yoji.travel"
         minSdk = 29          // Android 10+: MediaStore saving without storage permission
         targetSdk = 36
         versionCode = 1

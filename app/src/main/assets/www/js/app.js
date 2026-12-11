@@ -1,8 +1,8 @@
-/* Trip Reel – app UI */
+/* Yoji – app UI */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const KEY = 'tripreel.v1';
+  const KEY = 'yoji.v1';
   const YEAR = new Date().getFullYear();
   const DEFAULTS = { title: 'My Trip',
     subtitle: `${YEAR} · Year in Review`, style: 'midnight', accent: '#ffb547', accent2: '#4fd1c5', fonts: 'classic',
@@ -27,7 +27,7 @@
   const sorted = () => state.trips.slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   const fmtInt = n => Math.round(n).toLocaleString('en-US');
   const unitF = () => (state.settings.units === 'mi' ? 0.621371 : 1);
-  const tripKm = t => t.km || TripReel.haversineKm(t.from, t.to) * (t.mode === 'car' ? 1.25 : 1);
+  const tripKm = t => t.km || Yoji.haversineKm(t.from, t.to) * (t.mode === 'car' ? 1.25 : 1);
 
   function toast(msg, ms = 2600) {
     const el = $('toast'); el.textContent = msg; el.hidden = false;
@@ -68,7 +68,7 @@
         <div class="body"><div class="route"></div><div class="meta"></div></div>
         <button class="del" aria-label="Delete">✕</button>`;
       li.querySelector('.route').textContent = `${t.from.name} → ${t.to.name}`;
-      li.querySelector('.meta').textContent = `${t.name ? `“${t.name}” · ` : ''}${TripReel.fmtDate(t.date) || 'No date'} · ${fmtInt(tripKm(t) * unitF())} ${state.settings.units}${pending ? ' · finding the road route…' : ''}`;
+      li.querySelector('.meta').textContent = `${t.name ? `“${t.name}” · ` : ''}${Yoji.fmtDate(t.date) || 'No date'} · ${fmtInt(tripKm(t) * unitF())} ${state.settings.units}${pending ? ' · finding the road route…' : ''}`;
       li.querySelector('.body').onclick = () => openTrip(t);
       li.querySelector('.mode').onclick = () => openTrip(t);
       li.querySelector('.del').onclick = () => {
@@ -99,7 +99,7 @@
   if (document.fonts) document.fonts.ready.then(sizeTitle);
   $('title').oninput = e => { state.settings.title = e.target.value; save(); sizeTitle(); };
   // an emptied title goes back to the default; the pencil starts editing with the text selected
-  $('title').onblur = () => { if (!$('title').value.trim()) { state.settings.title = TripReel.defaultTitle(); $('title').value = state.settings.title; save(); sizeTitle(); } };
+  $('title').onblur = () => { if (!$('title').value.trim()) { state.settings.title = Yoji.defaultTitle(); $('title').value = state.settings.title; save(); sizeTitle(); } };
   $('title').onkeydown = e => { if (e.key === 'Enter') $('title').blur(); };
   $('btnTitleEdit').onclick = () => { const i = $('title'); i.focus(); i.select(); };
 
@@ -111,7 +111,7 @@
     let auto = mode === 'car' ? 'Road Trip' : 'Flight', sure = false;
     if (sel.from && sel.to) {
       const same = editing && editing.km && editing.from === sel.from && editing.to === sel.to && editing.mode === mode;
-      auto = TripReel.autoTripName(mode, same ? editing.km : TripReel.haversineKm(sel.from, sel.to) * (mode === 'car' ? 1.25 : 1)); sure = true;
+      auto = Yoji.autoTripName(mode, same ? editing.km : Yoji.haversineKm(sel.from, sel.to) * (mode === 'car' ? 1.25 : 1)); sure = true;
     }
     $('fName').placeholder = sure ? `${auto} (automatic)` : `Automatic, e.g. ${auto}`;
   }
@@ -240,7 +240,7 @@
   /* ---- saved trip lists ---- */
   // Named copies of the trip list (and its title), kept on the phone next to the working list.
   // state.listId remembers which saved list is on screen, so saving again updates it.
-  const LISTS_KEY = 'tripreel.lists.v1';
+  const LISTS_KEY = 'yoji.lists.v1';
   const loadLists = () => { try { const l = JSON.parse(localStorage.getItem(LISTS_KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
   const storeLists = l => localStorage.setItem(LISTS_KEY, JSON.stringify(l));
   // what a list holds: everything about each trip except the road route, which is worked out again on the phone
@@ -331,11 +331,11 @@
 
   /** the home screen's title previews the chosen heading font */
   function applyFonts() {
-    const P = TripReel.FONT_PAIRS[state.settings.fonts] || TripReel.FONT_PAIRS.classic;
+    const P = Yoji.FONT_PAIRS[state.settings.fonts] || Yoji.FONT_PAIRS.classic;
     $('title').style.fontFamily = P.h; $('title').style.fontWeight = P.hw || 900;
     $('title').style.textTransform = P.caps ? 'uppercase' : '';
     sizeTitle();
-    TripReel.loadFonts(state.settings.fonts).then(sizeTitle); // re-measure once the font has arrived
+    Yoji.loadFonts(state.settings.fonts).then(sizeTitle); // re-measure once the font has arrived
   }
   applyFonts();
 
@@ -343,7 +343,7 @@
   function renderSettings() {
     const s = state.settings;
     $('styleOpts').innerHTML = '';
-    for (const [k, st] of Object.entries(TripReel.STYLES)) {
+    for (const [k, st] of Object.entries(Yoji.STYLES)) {
       const b = document.createElement('button'); b.className = 'style-opt' + (s.style === k ? ' on' : '');
       b.innerHTML = `<div class="globe" style="background: radial-gradient(circle at 35% 30%, ${st.landHi} 0 18%, ${st.ocean[0]} 19% 45%, ${st.ocean[1]} 80%); box-shadow: 0 0 0 6px ${st.space[1]} inset"></div>${st.name}`;
       b.onclick = () => { s.style = k; save(); renderSettings(); };
@@ -368,14 +368,14 @@
     swatches('accentOpts', 'accent'); swatches('accent2Opts', 'accent2');
     // font pairs: each button is set in its own heading + body fonts
     $('fontOpts').innerHTML = '';
-    for (const [k, P] of Object.entries(TripReel.FONT_PAIRS)) {
+    for (const [k, P] of Object.entries(Yoji.FONT_PAIRS)) {
       const b = document.createElement('button'); b.className = 'font-opt' + (s.fonts === k ? ' on' : '');
       b.innerHTML = '<span class="fh"></span><span class="fb"></span>';
       const fh = b.querySelector('.fh'), fb = b.querySelector('.fb');
       fh.textContent = P.caps ? P.name.toUpperCase() : P.name; fh.style.fontFamily = P.h; fh.style.fontWeight = P.hw || 800;
       if (P.hs) fh.style.fontSize = (17 * P.hs) + 'px';
       fb.textContent = 'Paris → Tokyo'; fb.style.fontFamily = P.b; fb.style.fontWeight = 500;
-      b.onclick = () => { s.fonts = k; save(); TripReel.loadFonts(k); renderSettings(); applyFonts(); };
+      b.onclick = () => { s.fonts = k; save(); Yoji.loadFonts(k); renderSettings(); applyFonts(); };
       $('fontOpts').appendChild(b);
     }
     const seg = (id, key, conv) => document.querySelectorAll(`#${id} button`).forEach(b => {
@@ -394,7 +394,7 @@
 
   /* ================= player ================= */
   const canvas = $('preview');
-  const R = new TripReel.Renderer(canvas);
+  const R = new Yoji.Renderer(canvas);
   let playing = false, t = 0, last = 0, raf = 0;
   const dims = (q) => {
     const a = state.settings.aspect, s = q || 540;
@@ -480,7 +480,7 @@
     $('exportMsg').textContent = `${w}×${h} · keep the app open`; $('exportBtns').innerHTML = '<button class="btn ghost" id="btnExportCancel">Cancel</button>';
     $('btnExportCancel').onclick = () => { cancelled = true; };
     document.querySelector('.spinner').classList.remove('done');
-    const N = window.TripReelNative; if (N && N.keepAwake) N.keepAwake(true);
+    const N = window.YojiNative; if (N && N.keepAwake) N.keepAwake(true);
     try {
       const res = await ReelExport.render({
         trips: sorted(), settings: state.settings, width: w, height: h, fps: 30,
@@ -493,7 +493,7 @@
         },
       });
       $('exportTitle').textContent = 'Landing…';
-      const name = 'TripReel-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      const name = 'Yoji-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
       const out = await ReelExport.save(res, name, f => { $('exportBar').style.width = (92 + f * 8).toFixed(1) + '%'; });
       $('exportBar').style.width = '100%';
       document.querySelector('.spinner').classList.add('done');
@@ -512,7 +512,7 @@
   };
 
   // Android back button support (called from native)
-  window.TripReelBack = () => {
+  window.YojiBack = () => {
     for (const id of ['tripSheet', 'pasteSheet', 'listsSheet', 'setSheet', 'creditsSheet']) if (!$(id).hidden) { closeSheet(id); return true; }
     if (!$('exportOverlay').hidden) return true;
     if ($('player').classList.contains('active')) { pause(); show('editor'); renderEditor(); return true; }
@@ -520,6 +520,6 @@
   };
 
   // start loading the terrain textures right away; redraw the preview once they arrive
-  TripReel.loadRelief().then(() => { if ($('player').classList.contains('active') && !playing) requestAnimationFrame(frame); });
+  Yoji.loadRelief().then(() => { if ($('player').classList.contains('active') && !playing) requestAnimationFrame(frame); });
   renderEditor(); fetchRoutesQuietly();
 })();

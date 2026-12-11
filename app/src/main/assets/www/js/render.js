@@ -1,4 +1,4 @@
-/* Trip Reel – globe animation engine.
+/* Yoji – globe animation engine.
  * draw(t) is a pure function of time, so live preview, scrubbing and
  * frame-by-frame video export all render identical frames. */
 (function (global) {
@@ -1373,5 +1373,5 @@
 
   }
 
-  global.TripReel = { autoTripName, Renderer, STYLES, FONT_PAIRS, loadFonts, haversineKm, fmtDate, loadRelief, defaultTitle };
+  global.Yoji = { autoTripName, Renderer, STYLES, FONT_PAIRS, loadFonts, haversineKm, fmtDate, loadRelief, defaultTitle };
 })(window);

@@ -47,7 +47,7 @@
         <div class="credit-by">${esc(it.by)}</div>
         ${it.file ? `<details data-file="${esc(it.file)}"><summary>License text</summary><pre>Loading…</pre></details>` : ''}
       </div>`).join('') + '</div>').join('') +
-      '<p class="credits-foot">Trip Reel’s own planes, cars, styles and code are original. Thanks to everyone who shares their work openly. 💛</p>';
+      '<p class="credits-foot">Yoji’s own planes, cars, styles and code are original. Thanks to everyone who shares their work openly. 💛</p>';
     box.querySelectorAll('details').forEach(d => d.addEventListener('toggle', async () => {
       const pre = d.querySelector('pre');
       if (!d.open || pre.dataset.done) return;

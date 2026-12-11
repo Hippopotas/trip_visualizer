@@ -1,4 +1,4 @@
-# Publishing Trip Reel on Google Play
+# Publishing Yoji on Google Play
 
 Everything the project can provide is in this folder and in `docs/`. The rest happens in
 Play Console (play.google.com/console).
@@ -40,7 +40,7 @@ Hosting options:
 
 ## 3. Create the app in Play Console
 
-Create app → name "Trip Reel", App, Free, and accept the declarations.
+Create app → name "Yoji: Travel Visualizer", App, Free, and accept the declarations.
 
 ## 4. App content (Policy → App content)
 
