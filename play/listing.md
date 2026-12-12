@@ -57,7 +57,7 @@ Yoji works completely offline. It has no account, no ads and no tracking, and it
 
 ## Contact details
 
-- Email: your developer contact email (shown publicly)
+- Email: otsog.games@gmail.com (shown publicly)
 - Website: optional
 - Privacy policy URL: where you host `docs/privacy.html` (see play/README.md)
 

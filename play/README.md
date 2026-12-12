@@ -29,14 +29,12 @@ can reset the upload key. It takes a few days, so keep the backup.
 
 ## 2. Host the privacy policy
 
-Play needs a public web page (not a PDF). `docs/privacy.html` is ready once you replace
-`CONTACT_EMAIL` (two places) with the email address you want people to use.
+Play needs a public web page (not a PDF). `docs/privacy.html` (contact: otsog.games@gmail.com) is
+hosted from the public repo `Hippopotas/yoji-privacy` as `index.html`, with GitHub Pages on `main` / root:
 
-Hosting options:
-- **GitHub Pages:** free only for public repositories. Either make a small separate public repo
-  that holds just `privacy.html`, or turn on Pages for this repo if your GitHub plan allows Pages
-  on private repos (Settings → Pages → Deploy from branch → `main` / `docs`).
-- **Google Sites** or any website you already have: paste the text in.
+**https://hippopotas.github.io/yoji-privacy/**
+
+When you change the policy, update both copies.
 
 ## 3. Create the app in Play Console
 
