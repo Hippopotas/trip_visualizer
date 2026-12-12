@@ -21,33 +21,27 @@ Turn your flights and road trips into an animated 3D globe video to share.
 ## Full description (max 4,000 characters)
 
 ```
-Yoji turns the places you've been into a short, shareable video. Add your flights and road trips, tap Make my reel, and watch your year of travel play out on a 3D globe: planes arc between cities, cars follow real highways, and the map zooms in and out from one trip to the next.
+Yoji turns the places you've been into a short, shareable video. Add your flights and road trips, tap Make my reel, and watch your travels play out on a 3D globe.
 
 ADD TRIPS IN SECONDS
-• Type an airport code (JFK) or any town or city. Every airport and every place of about 1,000 people or more is built in.
-• Add "Portland, OR" or "Paris, TX" to pick the right one. Other spellings work too: München, Cologne, Lisboa.
-• Paste a whole list at once, one trip per line.
-• Add the return trip with one tap, and give any trip its own name, like "Ski week".
+• Search any airport, town or city.
+• Paste a whole list of trips at once.
+• Add return trips with one tap.
 
 A GLOBE THAT LOOKS THE PART
-• Natural colors and shaded terrain, with coastlines, borders, rivers and lakes.
-• Flights glide along great-circle arcs. Drives follow the major roads and highways.
-• City names, dates, distances and running totals appear as the reel plays.
+• Shaded terrain, coastlines, borders and rivers.
+• Flights arc between cities and drives follow real highways.
+• Dates, distances and running totals appear as the video plays.
 
 MAKE IT YOURS
-• Four globe styles: Midnight, Atlas, Neon and Desert.
-• Pick the colors for flight and drive routes.
-• Six font pairings, from classic to poster.
-• Vertical for stories, square for feeds, or widescreen.
+• Choose from four globe styles, route colors and fonts.
+• Vertical, square or widescreen video.
 
-SAVE YOUR LISTS
-Save the trips on screen under a name, like "Europe summer" or "2026", and open any list you made before.
-
-SAVE AND SHARE
-Save the finished video to your phone's Movies folder in up to 1080p, then share it to any app.
+SAVE, SHARE AND COME BACK
+Save videos in up to 1080p and share them to any app. Keep lists of trips and open them again anytime.
 
 PRIVATE BY DESIGN
-Yoji works completely offline. It has no account, no ads and no tracking, and it doesn't even ask for internet access. Your trips stay on your phone.
+Yoji works completely offline, with no account, no ads and no tracking. Your trips stay on your phone.
 ```
 
 ## Category and tags
