@@ -318,7 +318,7 @@
 
   /* ---- sample ---- */
   $('btnSample').onclick = async () => {
-    if (state.trips.length && !confirm('Replace your trips with the example year?')) return;
+    if (state.trips.length && !confirm('Replace your trips with the sample itinerary?')) return;
     await Places.ready().catch(() => {});
     const L = q => Places.searchLocal(q, 1)[0];
     const rows = [['2026-01-14', 'SFO', 'JFK', 'plane'], ['2026-01-18', 'JFK', 'Boston', 'car'], ['2026-03-02', 'BOS', 'LHR', 'plane'],
@@ -326,7 +326,7 @@
       ['2026-07-01', 'HND', 'SYD', 'plane'], ['2026-07-15', 'SYD', 'SFO', 'plane']];
     delete state.listId;
     state.trips = rows.map(([d, a, b, m]) => ({ id: uid(), date: d, from: L(a), to: L(b), mode: m })).filter(t => t.from && t.to);
-    save(); renderEditor(); toast('Here’s a sample year. Tap ✨ Make my reel to see it.'); fetchRoutesQuietly();
+    save(); renderEditor(); toast('Here’s a sample itinerary. Tap ✨ Make my reel to see it.'); fetchRoutesQuietly();
   };
 
   /** the home screen's title previews the chosen heading font */

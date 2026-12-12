@@ -19,8 +19,8 @@ android {
         applicationId = "com.yoji.travel"
         minSdk = 29          // Android 10+: MediaStore saving without storage permission
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     signingConfigs {
