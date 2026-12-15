@@ -382,7 +382,7 @@
       b.classList.toggle('on', String(s[key]) === b.dataset.v);
       b.onclick = () => { s[key] = conv ? conv(b.dataset.v) : b.dataset.v; save(); renderSettings(); renderEditor(); };
     });
-    seg('aspectSeg', 'aspect'); seg('speedSeg', 'speed', Number); seg('unitSeg', 'units'); seg('qualSeg', 'quality', Number);
+    seg('aspectSeg', 'aspect'); seg('unitSeg', 'units'); seg('qualSeg', 'quality', Number);
     seg('terrainSeg', 'terrain', v => (v === 'false' ? false : v)); seg('tiltSeg', 'tilt', v => v === 'true');
   }
   $('btnSettings').onclick = () => { renderSettings(); $('setSheet').hidden = false; };
@@ -428,6 +428,7 @@
     await ensureRoutes();
     $('btnGenerate').disabled = false; $('btnGenerate').textContent = '✨ Make my reel';
     previewStep = 0; sizePreview();
+    showSpeed();
     show('player'); fitCanvas();
     $('playerInfo').textContent = `${state.trips.length} trips · ${fmtT(R.duration)}`;
     t = 0; play();
@@ -465,6 +466,22 @@
   function play() { if (t >= R.duration) t = 0; playing = true; last = performance.now(); $('btnPlay').textContent = '❚❚'; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
   function pause() { playing = false; $('btnPlay').textContent = '▶'; }
   $('btnPlay').onclick = () => (playing ? pause() : play());
+  // speed: rebuild the timeline at the new pace, keeping the same point in the reel
+  const clampSpeed = v => Math.min(2, Math.max(0.5, Math.round((Number(v) || 1) * 10) / 10));
+  function showSpeed() { const v = clampSpeed(state.settings.speed); $('speed').value = v; $('speedVal').textContent = v.toFixed(1) + '×'; }
+  let speedRaf = 0;
+  $('speed').oninput = e => {
+    state.settings.speed = clampSpeed(e.target.value); showSpeed();
+    cancelAnimationFrame(speedRaf);
+    speedRaf = requestAnimationFrame(() => {
+      const frac = R.duration ? t / R.duration : 0;
+      R.build(sorted(), state.settings);
+      t = frac * R.duration;
+      $('playerInfo').textContent = `${state.trips.length} trips · ${fmtT(R.duration)}`;
+      if (!playing) requestAnimationFrame(frame);
+    });
+  };
+  $('speed').onchange = () => save();
   $('scrub').oninput = e => { pause(); t = (e.target.value / 1000) * R.duration; requestAnimationFrame(frame); };
   $('btnBack').onclick = () => { pause(); show('editor'); renderEditor(); };
 

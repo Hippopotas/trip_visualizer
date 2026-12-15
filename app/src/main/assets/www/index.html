@@ -60,6 +60,13 @@
     <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline">
     <span class="time" id="time">0:00</span>
   </div>
+  <div class="speed-row">
+    <span class="speed-label">Speed</span>
+    <span class="speed-end" aria-hidden="true">🐢</span>
+    <input type="range" id="speed" min="0.5" max="2" step="0.1" value="1" aria-label="Speed">
+    <span class="speed-end" aria-hidden="true">🐇</span>
+    <span class="speed-val" id="speedVal">1.0×</span>
+  </div>
 </main>
 
 <!-- ============ TRIP SHEET ============ -->
@@ -134,8 +141,6 @@
     <div class="seg" id="tiltSeg"><button data-v="true">Tilted</button><button data-v="false">Top-down</button></div>
     <div class="set-label">Video format</div>
     <div class="seg" id="aspectSeg"><button data-v="9:16">9:16 Story</button><button data-v="1:1">1:1 Post</button><button data-v="16:9">16:9 Wide</button></div>
-    <div class="set-label">Speed</div>
-    <div class="seg" id="speedSeg"><button data-v="0.7">Relaxed</button><button data-v="1">Normal</button><button data-v="1.5">Quick</button></div>
     <div class="set-label">Units</div>
     <div class="seg" id="unitSeg"><button data-v="km">Kilometers</button><button data-v="mi">Miles</button></div>
     <div class="set-label">Quality</div>
