@@ -715,10 +715,13 @@
       const push = (type, dur, extra) => { segs.push(Object.assign({ type, t0: t, t1: t + dur }, extra)); t += dur; };
       // trips run back to back: a quick camera move into each trip, a short beat on arrival
       let prev = null, prevLeg = null;
+      const fin = this.finale(), FADE = clamp(2.6 / speed, 1.6, 4);
       this.legs.forEach((L, i) => {
         const start = { c: this.tripCenter(L, 0), R: L.Rtrip };
+        // the reel opens with the finale in reverse: fade in from black while zooming in to the first trip
+        if (!i) { push('intro', FADE, { leg: 0, close: start, fin }); prev = start; prevLeg = null; }
         const fly = directInterp(prev || start, start, this.W);
-        push('move', (i ? clamp(0.4 + fly.cost * 0.08, 0.5, 0.8) : 0.4) / speed, { leg: i, fly, prevLeg });
+        if (i) push('move', clamp(0.4 + fly.cost * 0.08, 0.5, 0.8) / speed, { leg: i, fly, prevLeg });
         const travel = L.mode === 'car'
           ? clamp(1.25 + 0.5 * Math.log2(1 + L.km / 200), 1.6, 3.6)
           : clamp(0.85 + 0.32 * Math.log2(1 + L.km / 200), 1.1, 2.3); // planes are quick
@@ -727,16 +730,9 @@
         prev = { c: L.path.pts[L.path.pts.length - 1], R: L.Rtrip * HOLD_PUSH };
         prevLeg = L;
       });
-      // finale: pull back to the whole globe, turn it once around with every route drawn,
-      // then settle on a view that frames all the trips
-      if (prev) {
-        const A = this.allView, lat0 = clamp(A.c[1], -35, 35);
-        const globe = { R: this.Rglobe * 0.92 };
-        push('zoomout', 1.3 / speed, { fly: directInterp(prev, { c: [A.c[0], lat0], R: globe.R }, this.W) });
-        push('spin', 4 / speed, { lon0: A.c[0], lat0, R: globe.R });
-        push('settle', 1 / speed, { fly: directInterp({ c: [A.c[0], lat0], R: globe.R }, A, this.W) });
-      }
-      push('end', 1.5, { view: this.allView });
+      // finale: pull back to the whole globe with every route drawn, fading to black
+      if (prev) push('outro', FADE, { close: prev, fin });
+      else push('end', 0.8, { view: this.allView });
       this.segs = segs; this._down = null;
       this.duration = t;
       // a gentle camera turn on every trip, swinging the other way each time, never more than
@@ -747,7 +743,7 @@
         return { t0: mine[0].t0, t1: mine[mine.length - 1].t1, from: i ? (i % 2 ? 1 : -1) * BEARING_MAX : 0, to: (i % 2 ? -1 : 1) * BEARING_MAX };
       });
       // and level the camera out for the finale
-      const zo = segs.find(s => s.type === 'zoomout');
+      const zo = segs.find(s => s.type === 'outro');
       if (zo && this.turns.length) this.turns.push({ t0: zo.t0, t1: zo.t1, from: this.turns[this.turns.length - 1].to, to: 0 });
       this.totalKm = this.legs.reduce((s, L) => s + L.km, 0);
       this.countries = new Set(this.legs.flatMap(L => [L.trip.from.country, L.trip.to.country]).filter(Boolean)).size;
@@ -755,6 +751,35 @@
     }
 
     legRoll() { return 0; } // north stays up
+
+    /** The far end of the intro and outro: a whole-globe view centered on all the trips. If every
+     *  place can be seen from one side of the globe it stays put; if not, it turns slowly (never far
+     *  enough to show the whole world) towards the side with more of the hidden places. */
+    finale() {
+      const A = this.allView, c = [A.c[0], clamp(A.c[1], -60, 60)];
+      const hidden = this.places.filter(p => angDist(c, p.ll) > 75 * D2R);
+      let spin = 0;
+      if (hidden.length) {
+        const east = hidden.filter(p => ((p.ll[0] - c[0] + 540) % 360) - 180 > 0).length;
+        spin = (east >= hidden.length - east ? 1 : -1) * 40;
+      }
+      return { c, R: this.Rglobe * 0.82, spin };
+    }
+    /** camera on the way between a close view (k = 0) and the finale's globe (k = 1) */
+    finaleCam(close, fin, k) {
+      const z = easeInOutSine(k), pan = smoothstep(0.1, 0.9, k);
+      const far = [fin.c[0] + fin.spin * k, fin.c[1]]; // the slow turn runs the whole time
+      return { c: slerp(close.c, far, pan), R: Math.exp(lerp(Math.log(close.R), Math.log(fin.R), z)), roll: 0 };
+    }
+    /** how dark the screen is at time t: the intro fades in, the outro fades out */
+    fadeAt(t) {
+      const seg = this.segAt(t);
+      if (!seg) return 0;
+      const lt = this.lt(seg, t);
+      if (seg.type === 'intro') return 1 - smoothstep(0, 0.65, lt);
+      if (seg.type === 'outro') return smoothstep(0.35, 1, lt);
+      return 0;
+    }
 
     /** camera center during a trip: the route's middle, sliding towards the vehicle when the route is too big to fit */
     tripCenter(L, p) { return slerp(L.fit.c, L.path.ground(p), L.follow); }
@@ -811,11 +836,8 @@
           const c = slerp(this.tripCenter(L, 1), L.path.pts[L.path.pts.length - 1], e);
           return { c, R: L.Rtrip * lerp(1, seg.push, easeOutCubic(lt)), roll: 0 };
         }
-        case 'zoomout': case 'settle': return Object.assign(seg.fly(easeInOutCubic(lt)), { roll: 0 });
-        case 'spin': { // one full turn, west to east like the real Earth (the view drifts westwards)
-          const e = easeInOutSine(lt);
-          return { c: [seg.lon0 + 360 * (1 - e), seg.lat0], R: seg.R, roll: 0 };
-        }
+        case 'intro': return this.finaleCam(seg.close, seg.fin, 1 - lt);
+        case 'outro': return this.finaleCam(seg.close, seg.fin, lt);
         default: return seg.view;
       }
     }
@@ -1071,8 +1093,9 @@
       // ---- state
       const legIdx = seg.leg != null ? seg.leg : this.legs.length;
       const curP = seg.type === 'travel' ? easeInOutSine(this.lt(seg, t)) : null;
-      const done = seg.type === 'hold' ? legIdx + 1 : (seg.type === 'move' || seg.type === 'travel') ? legIdx : this.legs.length;
-      const outro = seg.type === 'end' || seg.type === 'spin' || seg.type === 'settle' || seg.type === 'zoomout'; // finale: every route drawn in full
+      const mv = seg.type === 'move' || seg.type === 'intro';
+      const done = seg.type === 'hold' ? legIdx + 1 : (mv || seg.type === 'travel') ? legIdx : this.legs.length;
+      const outro = seg.type === 'end' || seg.type === 'outro'; // finale: every route drawn in full
 
       // ---- travel paths
       for (let i = 0; i < this.legs.length; i++) {
@@ -1080,7 +1103,7 @@
         else if (i === legIdx && curP != null) this.strokeLeg(this.legs[i], curP, 1, 9 * u, true);
       }
       if (curP != null && curP < 1) this.strokeLeg(this.legs[legIdx], 1, 0.75, 5 * u, false, true, curP); // remaining route
-      if (seg.type === 'move') { // dotted preview of the upcoming route
+      if (mv) { // dotted preview of the upcoming route
         const a = smoothstep(0.45, 1, this.lt(seg, t));
         if (a > 0) this.strokeLeg(this.legs[legIdx], 1, a, 5 * u, false, true);
       }
@@ -1092,7 +1115,7 @@
         const [x, y, vis] = this.p3(p.ll, 0);
         if (!vis || x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
         let r = 7 * u;
-        if (p.firstLeg === legIdx && seg.type === 'move') r *= easeOutBack(clamp((t - seg.t0) / 0.5, 0, 1));
+        if (p.firstLeg === legIdx && mv) r *= easeOutBack(clamp((t - seg.t0) / 0.5, 0, 1));
         ctx.beginPath(); ctx.arc(x, y, Math.max(0, r + 3.5 * u), 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
         ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); ctx.fillStyle = this.accent; ctx.fill();
       }
@@ -1127,8 +1150,8 @@
         if (seg.type === 'hold') { aFrom = 0.9; aTo = 1; }
         if (aFrom > 0) labels.unshift({ p: L.p0, a: aFrom, main: true, below: down });
         if (aTo > 0 && L.p1 !== L.p0) labels.splice(1, 0, { p: L.p1, a: aTo, main: true, pop: aTo });
-      } else if (seg.type === 'end' || seg.type === 'settle') {
-        const a = seg.type === 'settle' ? smoothstep(0.4, 1, this.lt(seg, t)) : 1;
+      } else if (seg.type === 'end') {
+        const a = smoothstep(0, 0.12, this.lt(seg, t));
         if (this.places.length <= 30) this.places.forEach(p => labels.push({ p, a, main: false }));
       }
       this.drawLabels(labels);
@@ -1161,6 +1184,8 @@
       // ---- overlays
       this.drawHeader(seg, t, done, curP);
       this.drawCaption(seg, t);
+      const dark = this.fadeAt(t);
+      if (dark > 0) { ctx.globalAlpha = dark; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     }
 
     /** Screen-space frame of a vehicle at path position s, altitude h: unit vectors (x right,
@@ -1345,7 +1370,8 @@
     drawCaption(seg, t) {
       if (seg.leg == null) return;
       const i = seg.leg, mine = this.segs.filter(s => s.leg === i);
-      const t0 = mine[0].t0, t1 = mine[mine.length - 1].t1;
+      // the first trip's caption waits until the intro has zoomed most of the way in
+      const t0 = mine[0].type === 'intro' ? mine[0].t1 - 0.6 : mine[0].t0, t1 = mine[mine.length - 1].t1;
       const a = smoothstep(t0, t0 + 0.25, t) * (1 - smoothstep(t1 - 0.15, t1, t));
       if (a <= 0) return;
       const slide = 1 - easeOutCubic(clamp((t - t0) / 0.3, 0, 1));
