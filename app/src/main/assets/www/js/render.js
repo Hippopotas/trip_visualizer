@@ -463,12 +463,9 @@
   }
   /** a playful tag for the caption, based on the trip */
   /** the automatic trip name, from how far it goes */
-  function autoTripName(mode, km) {
-    if (mode === 'car') return km < 250 ? 'Day Trip' : km < 900 ? 'Road Trip' : 'Epic Road Trip';
-    return km < 700 ? 'Quick Hop' : km < 2500 ? 'Flight' : km < 6000 ? 'Big Flight' : 'Long Haul';
-  }
+  function autoTripName(mode) { return mode === 'car' ? 'Road Trip' : 'Flight'; }
   /** the caption's trip name: the user's own if they gave one, else the automatic one */
-  function tripTag(L) { return ((L.trip.name || '').trim() || autoTripName(L.mode, L.km)).toUpperCase(); }
+  function tripTag(L) { return ((L.trip.name || '').trim() || autoTripName(L.mode)).toUpperCase(); }
   function tripHours(L) { return L.mode === 'car' ? L.km / 80 : L.km / 820 + 0.5; }
   function fmtHours(h) { const m = Math.round(h * 60 / 5) * 5; return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`; }
   function hexA(hex, a) {

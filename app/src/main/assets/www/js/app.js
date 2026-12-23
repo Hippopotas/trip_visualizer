@@ -107,14 +107,7 @@
   let editing = null, sel = { from: null, to: null }, mode = 'plane';
   function setMode(m) { mode = m; document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); namePlaceholder(); }
   // the name field shows the automatic name the trip gets if it's left empty
-  function namePlaceholder() {
-    let auto = mode === 'car' ? 'Road Trip' : 'Flight', sure = false;
-    if (sel.from && sel.to) {
-      const same = editing && editing.km && editing.from === sel.from && editing.to === sel.to && editing.mode === mode;
-      auto = Yoji.autoTripName(mode, same ? editing.km : Yoji.haversineKm(sel.from, sel.to) * (mode === 'car' ? 1.25 : 1)); sure = true;
-    }
-    $('fName').placeholder = sure ? `${auto} (automatic)` : `Automatic, e.g. ${auto}`;
-  }
+  function namePlaceholder() { $('fName').placeholder = `${Yoji.autoTripName(mode)} (automatic)`; }
   document.querySelectorAll('#modeSeg button').forEach(b => (b.onclick = () => setMode(b.dataset.mode)));
   function openTrip(t) {
     editing = t || null;
