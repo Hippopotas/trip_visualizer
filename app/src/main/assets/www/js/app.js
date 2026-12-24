@@ -460,7 +460,7 @@
   function pause() { playing = false; $('btnPlay').textContent = '▶'; }
   $('btnPlay').onclick = () => (playing ? pause() : play());
   // speed: rebuild the timeline at the new pace, keeping the same point in the reel
-  const clampSpeed = v => Math.min(2, Math.max(0.5, Math.round((Number(v) || 1) * 10) / 10));
+  const clampSpeed = v => Math.min(4, Math.max(0.5, Math.round((Number(v) || 1) * 10) / 10));
   function showSpeed() { const v = clampSpeed(state.settings.speed); $('speed').value = v; $('speedVal').textContent = v.toFixed(1) + '×'; }
   let speedRaf = 0;
   $('speed').oninput = e => {

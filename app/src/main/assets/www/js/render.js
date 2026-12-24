@@ -796,7 +796,8 @@
     /** camera at time t, smoothed: a weighted average of the planned camera over ±0.35 s, so
      *  every change of zoom or direction eases in and out instead of starting abruptly */
     cameraAt(t) {
-      const N = 6, win = 0.35;
+      // a narrower window at high speeds, where a whole trip can take about a second
+      const N = 6, win = 0.35 / Math.sqrt(Math.max(1, (this.settings && this.settings.speed) || 1));
       let x = 0, y = 0, z = 0, lr = 0, wsum = 0, br = 0;
       for (let k = -N; k <= N; k++) {
         const w = Math.cos((k / (N + 1)) * Math.PI / 2) ** 2;
