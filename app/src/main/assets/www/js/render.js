@@ -850,7 +850,7 @@
       this.cam = cam;
       const rz = cam.R / this.Rglobe;
       const tilt = !this.settings || this.settings.tilt !== false;
-      const pitch = cam.pitch != null ? cam.pitch : tilt ? lerp(0.1, 70 * D2R, smoothstep(1.05, 3, rz)) : 0;
+      const pitch = cam.pitch != null ? cam.pitch : tilt ? lerp(0.1, 62 * D2R, smoothstep(1.05, 3, rz)) : 0;
       // steep tilts show the globe's curve: lift the focus point so the horizon sits near the top
       this.fcy = this.fcy0 + (this.fcyShift != null ? this.fcyShift : -0.06 * Math.min(1, 0.9 * this.H / this.W)) * this.H * Math.sin(pitch) / Math.sin(70 * D2R);
       const d = (this.focalK || 1.6) * this.H / cam.R;
